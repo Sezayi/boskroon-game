@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>De Zoektocht naar de Boskroon</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #1b3a2b 0%, #2e6b47 55%, #4a9c68 100%);
+    color: #fff; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 24px; position: relative;
+  }
+  #stars-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .screen { position: relative; z-index: 1; width: 100%; max-width: 480px;
+    display: none; flex-direction: column; align-items: center; gap: 18px;
+    animation: pop .4s ease; }
+  .screen.active { display: flex; }
+  @keyframes pop { from { opacity: 0; transform: scale(.92);} to {opacity:1; transform:scale(1);} }
+  @keyframes bob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+  @keyframes spin { from{transform:rotate(0);} to{transform:rotate(360deg);} }
+  .emoji-big { font-size: 96px; line-height: 1; animation: bob 2.6s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+  h1 { font-size: 30px; line-height: 1.15; text-shadow: 0 3px 8px rgba(0,0,0,.4); }
+  h2 { font-size: 26px; line-height: 1.2; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  p.story { font-size: 20px; line-height: 1.45; color: #eafff0; text-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .btn {
+    font-size: 24px; font-weight: 700; color: #1b3a2b;
+    background: linear-gradient(180deg,#ffe37a,#ffcf2e);
+    border: none; border-radius: 22px; padding: 20px 34px; width: 100%;
+    box-shadow: 0 6px 0 #d8a400, 0 10px 18px rgba(0,0,0,.3);
+    cursor: pointer; transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #d8a400, 0 4px 10px rgba(0,0,0,.3); }
+  .btn.secondary { background: linear-gradient(180deg,#a5e8c0,#6fce97); color:#123; box-shadow: 0 6px 0 #3f9c67, 0 10px 18px rgba(0,0,0,.3); }
+  .btn.secondary:active { box-shadow: 0 1px 0 #3f9c67, 0 4px 10px rgba(0,0,0,.3); }
+  input {
+    font-size: 22px; padding: 16px; border-radius: 16px; border: none;
+    width: 100%; text-align: center; color:#1b3a2b; font-weight:600;
+  }
+  .label { font-size: 17px; color:#dfffe9; margin-bottom:-8px; }
+  .progress { display:flex; gap:8px; justify-content:center; margin-bottom: 4px; }
+  .dot { font-size: 26px; opacity: .35; transition: opacity .3s, transform .3s; }
+  .dot.done { opacity: 1; transform: scale(1.15); }
+  .mission-num { font-size: 16px; letter-spacing: 2px; color:#ffe37a; font-weight:700; }
+  .task-card {
+    background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.25);
+    border-radius: 22px; padding: 18px 20px; backdrop-filter: blur(4px);
+  }
+  .crown-final { font-size: 130px; animation: bob 2.2s ease-in-out infinite; filter: drop-shadow(0 0 22px gold); }
+  .speak-hint { font-size: 15px; color:#cdeede; display:flex; align-items:center; gap:6px; opacity:.85; }
+  .replay { background:none; border:2px solid rgba(255,255,255,.5); color:#fff;
+    border-radius: 999px; padding: 12px 22px; font-size:17px; font-weight:600; cursor:pointer; }
+  .replay:active { background: rgba(255,255,255,.15); }
+  .row { display:flex; gap:12px; width:100%; }
+  .row .btn { flex:1; }
+  .confetti { position: fixed; top:-20px; font-size: 26px; z-index: 5; pointer-events:none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity:.9; } }
+</style>
+</head>
+<body>
+<canvas id="stars-bg"></canvas>
+
+<!-- START -->
+<div class="screen active" id="s-start">
+  <div class="emoji-big">🧝‍♂️</div>
+  <h1>De Zoektocht naar<br>de Boskroon</h1>
+  <p class="story">Een avontuur van kabouter Mos,<br>speciaal voor twee dappere helden.</p>
+  <button class="btn" onclick="goNames()">▶︎ Start het avontuur</button>
+  <div class="speak-hint">🔊 Zet je geluid aan — Mos praat tegen jullie!</div>
+</div>
+
+<!-- NAMES -->
+<div class="screen" id="s-names">
+  <div class="emoji-big">✨</div>
+  <h2>Wie gaan er op avontuur?</h2>
+  <div class="label">Naam van held 1</div>
+  <input id="name1" placeholder="bijv. Lucas" autocomplete="off">
+  <div class="label">Naam van held 2</div>
+  <input id="name2" placeholder="bijv. Sofie" autocomplete="off">
+  <button class="btn" onclick="startStory()">Klaar! 🌲</button>
+</div>
+
+<!-- INTRO STORY -->
+<div class="screen" id="s-intro">
+  <div class="emoji-big">🧝‍♂️</div>
+  <h2 id="intro-title">Hallo!</h2>
+  <p class="story" id="intro-text"></p>
+  <button class="btn" onclick="startMission(0)">De eerste missie! →</button>
+  <button class="replay" onclick="replay()">🔊 Nog eens horen</button>
+</div>
+
+<!-- MISSION -->
+<div class="screen" id="s-mission">
+  <div class="progress" id="progress"></div>
+  <div class="mission-num" id="m-num">MISSIE 1 VAN 6</div>
+  <div class="emoji-big" id="m-emoji">🌰</div>
+  <div class="task-card"><p class="story" id="m-text"></p></div>
+  <button class="btn" onclick="completeMission()">✓ Gelukt!</button>
+  <button class="replay" onclick="replay()">🔊 Nog eens horen</button>
+</div>
+
+<!-- FINALE -->
+<div class="screen" id="s-finale">
+  <div class="crown-final">👑</div>
+  <h1>De Boskroon<br>is gevonden!</h1>
+  <p class="story" id="finale-text"></p>
+  <button class="btn" onclick="location.reload()">🌲 Nog een keer spelen</button>
+  <button class="replay" onclick="replay()">🔊 Nog eens horen</button>
+</div>
+
+<script>
+/* ---------- Missions ---------- */
+var HEROES = ["", ""];
+var MISSIONS = [
+  { emoji:"🌰", title:"De Toverdennenappels",
+    text:"De eekhoorns hebben drie toverdennenappels verstopt in het bos. Zoek er samen drie en leg ze op een hoopje. Als de dennenappels bij elkaar liggen, beginnen ze zachtjes te gloeien — dat zien alleen kabouters! Gelukt? Druk op de knop!",
+    bridge:"Wauw, wat gloeien ze mooi! De eekhoorns fluisteren: het volgende geheim hangt aan de bomen…" },
+  { emoji:"🍃", title:"Het Reuzenblad",
+    text:"Kabouters meten alles met hun handen, wisten jullie dat? Zoek een blad dat precies zo groot is als jouw hand. Leg je hand erop om het te checken — past het? Dan is het een echt Reuzenblad! Gelukt? Druk op de knop!",
+    bridge:"Twee echte kaboutermeters, dat zijn jullie! Maar sst… voor het volgende geheim moeten jullie héél goed luisteren…" },
+  { emoji:"👂", title:"De Fluistergeluiden",
+    text:"Het bos praat, maar alleen tegen wie muisstil is. Wees allebei zo stil als een slapende egel. Tel samen drie geluiden: misschien een vogel, de wind, of water. Drie geluiden gehoord? Druk op de knop!",
+    bridge:"Jullie hebben het bos horen praten — dat kunnen maar weinig mensen! Nu vraagt het bos om sterke bouwers…" },
+  { emoji:"🪨", title:"De Kaboutertoren",
+    text:"Kabouter Mos heeft een uitkijktoren nodig om over het gras te kijken. Bouw samen een torentje van vijf steentjes, netjes op elkaar. Rustig aan, steentje voor steentje — samen lukt het! Staat de toren? Druk op de knop!",
+    bridge:"Wat een prachttoren! Vanaf de top ziet Mos iets glinsteren… iets geels!" },
+  { emoji:"🌼", title:"Het Gouden Zonlicht",
+    text:"De Boskroon houdt van alles wat geel is, net als de zon. Zoek allebei iets geels in de natuur: een bloem, een blaadje, of een sprietje gras. Geel is kaboutergoud! Allebei iets gevonden? Druk op de knop!",
+    bridge:"Het kaboutergoud glimt in jullie handen! Mos voelt het kriebelen in zijn baard: de Boskroon is dichtbij…" },
+  { emoji:"🗺️", title:"De Verstopte Boskroon",
+    text:"Dit is het grote moment, {n1} en {n2}! De Boskroon is verstopt op een geheim plekje hier vlakbij. Kijk onder een boom, achter een steen, of bij de tent — zoek als echte bosspeurders! Gevonden? Druk op de knop!",
+    bridge:"" }
+];
+
+var idx = 0;
+var lastSpoken = "";
+
+/* replace {n1}/{n2} placeholders with the hero names */
+function fill(t){
+  return String(t).split("{n1}").join(HEROES[0]).split("{n2}").join(HEROES[1]);
+}
+
+/* ---------- Speech ---------- */
+function speak(t){
+  lastSpoken = t;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(t);
+    u.lang = "nl-NL"; u.rate = .92; u.pitch = 1.15;
+    var vs = window.speechSynthesis.getVoices();
+    var nl = vs.find(function(v){return v.lang && v.lang.indexOf("nl")===0;});
+    if(nl) u.voice = nl;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function replay(){ if(lastSpoken) speak(lastSpoken); }
+if('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged = function(){}; }
+
+/* ---------- Screens ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+}
+function goNames(){ show('s-names'); setTimeout(function(){document.getElementById('name1').focus();},250); }
+
+function startStory(){
+  var n1 = (document.getElementById('name1').value || "Held 1").trim();
+  var n2 = (document.getElementById('name2').value || "Held 2").trim();
+  HEROES = [n1, n2];
+  var intro = "Psst… "+n1+"! Psst… "+n2+"! Hier beneden, bij de wortels van de boom! "+
+    "Ik ben Mos, de kleinste kabouter van het hele bos. "+
+    "Vannacht is mijn magische Boskroon weggewaaid — zonder die kroon kan ik de bomen niet meer horen fluisteren! "+
+    "De bosdieren hebben zes geheime aanwijzingen achtergelaten. Alleen twee dappere helden samen kunnen ze oplossen. "+
+    "Zijn jullie er klaar voor?";
+  document.getElementById('intro-title').textContent = "Hallo "+n1+" en "+n2+"!";
+  document.getElementById('intro-text').textContent = intro;
+  show('s-intro');
+  speak(intro);
+}
+
+function buildProgress(){
+  var p = document.getElementById('progress'); p.innerHTML="";
+  for(var i=0;i<MISSIONS.length;i++){
+    var d = document.createElement('span');
+    d.className = "dot" + (i<idx?" done":"");
+    d.textContent = i<idx ? "⭐" : "•";
+    p.appendChild(d);
+  }
+}
+
+function startMission(i){
+  idx = i;
+  buildProgress();
+  var m = MISSIONS[i];
+  document.getElementById('m-num').textContent = "MISSIE "+(i+1)+" VAN "+MISSIONS.length;
+  document.getElementById('m-emoji').textContent = m.emoji;
+  document.getElementById('m-text').textContent = fill(m.text);
+  show('s-mission');
+  speak(fill(m.title + ". " + m.text));
+}
+
+function completeMission(){
+  confettiBurst();
+  var m = MISSIONS[idx];
+  idx++;
+  if(idx >= MISSIONS.length){
+    finale();
+    return;
+  }
+  // celebrate + bridge, then next mission
+  buildProgress();
+  var praise = "Gelukt! Goed gedaan, "+HEROES[0]+" en "+HEROES[1]+"! ";
+  speak(praise + m.bridge);
+  // brief pause on same screen showing bridge, then advance
+  document.getElementById('m-text').textContent = "⭐ Gelukt! " + m.bridge;
+  var btn = document.querySelector('#s-mission .btn');
+  btn.textContent = "Volgende missie →";
+  btn.onclick = function(){ btn.onclick = completeMission; startMission(idx); };
+}
+
+function finale(){
+  var t = "De Boskroon is terug! Kabouter Mos danst van blijdschap op zijn kleine kabouterschoenen. "+
+    HEROES[0]+" en "+HEROES[1]+", jullie zijn vanaf nu échte Ridders van het Bos — "+
+    "de bomen zullen jullie namen fluisteren, voor altijd. "+
+    "Dankjewel, lieve helden, en tot de volgende keer in het bos!";
+  document.getElementById('finale-text').textContent = t;
+  show('s-finale');
+  bigConfetti();
+  speak(t);
+}
+
+/* ---------- Confetti ---------- */
+function confettiBurst(){ dropConfetti(14); }
+function bigConfetti(){ dropConfetti(40); }
+function dropConfetti(n){
+  var emojis = ["⭐","🍃","🌟","✨","🌰","👑"];
+  for(var i=0;i<n;i++){
+    (function(k){
+      var c = document.createElement('div');
+      c.className='confetti';
+      c.textContent = emojis[k%emojis.length];
+      c.style.left = (Math.floor((k*37+13)%100)) + "vw";
+      var dur = 2.2 + (k%5)*0.4;
+      c.style.animation = "fall "+dur+"s linear forwards";
+      document.body.appendChild(c);
+      setTimeout(function(){ c.remove(); }, dur*1000+200);
+    })(i);
+  }
+}
+
+/* ---------- Starry background ---------- */
+(function(){
+  var cv = document.getElementById('stars-bg'), ctx = cv.getContext('2d');
+  function rz(){ cv.width = innerWidth; cv.height = innerHeight; }
+  rz(); window.addEventListener('resize', rz);
+  var dots = [];
+  for(var i=0;i<40;i++){ dots.push({x:(i*57%1)*0+Math.floor((i*89)%100)/100, y:Math.floor((i*53)%100)/100, r:1+(i%3), a:0.3+(i%5)/10}); }
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(var i=0;i<dots.length;i++){ var d=dots[i];
+      ctx.globalAlpha = d.a; ctx.fillStyle="#fff8d0"; ctx.beginPath();
+      ctx.arc(d.x*cv.width, d.y*cv.height*0.55, d.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  draw(); window.addEventListener('resize', draw);
+})();
+</script>
+</body>
+</html>
